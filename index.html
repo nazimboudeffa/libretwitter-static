@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>LibreTwitter — Réseaux sociaux open source ou propriétaires</title>
+<style>
+  :root{
+    --bg:#eef3f8; --surface:#ffffff; --surface-2:#e3edf6;
+    --ink:#0f1e2e; --muted:#52677c; --line:#cfdde9;
+    --accent:#0b6e99; --accent-ink:#ffffff;
+    --open:#0f7a4d; --open-bg:#e2f4ea;
+    --prop:#b03a2e; --prop-bg:#fbe9e6;
+    --hyb:#6d4fc2; --hyb-bg:#ece7fb;
+    --shadow:0 10px 30px rgba(15,30,46,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1622; --surface:#122334; --surface-2:#182f45;
+      --ink:#ecf4fb; --muted:#a7bccd; --line:#27445e;
+      --accent:#3db3dd; --accent-ink:#06222f;
+      --open:#4ade9e; --open-bg:#123528;
+      --prop:#ff9d8f; --prop-bg:#3d201c;
+      --hyb:#c0aaff; --hyb-bg:#2c2350;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit; min-height:44px}
+  a{color:var(--accent)}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:44px 0 26px}
+  .hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:end}
+  .kicker{font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+  h1{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:clamp(2.1rem,5.2vw,3.6rem);line-height:1.08;margin:0 0 16px;font-weight:700;
+  }
+  h1 .libre{color:var(--open)} h1 .prop{color:var(--prop)}
+  .lede{font-size:1.08rem;color:var(--muted);max-width:38rem;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:center;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:1.9rem;line-height:1;font-family:"Iowan Old Style",Palatino,Georgia,serif}
+  .stat span{display:block;margin-top:6px;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .stat.open b{color:var(--open)} .stat.prop b{color:var(--prop)} .stat.hyb b{color:var(--hyb)}
+
+  /* ---------- Légende ---------- */
+  .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 6px}
+  .legend article{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .legend h2{font-size:1rem;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .dot.open{background:var(--open)} .dot.prop{background:var(--prop)} .dot.hyb{background:var(--hyb)}
+  .legend p{margin:0;color:var(--muted);font-size:.94rem}
+  .note{color:var(--muted);font-size:.92rem;margin:14px 2px 0}
+  .note strong{color:var(--ink)}
+
+  /* ---------- Contrôles ---------- */
+  .controls{
+    position:sticky;top:0;z-index:10;margin:22px -20px 0;padding:14px 20px;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .controls-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .segmented{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px}
+  .segmented button{
+    border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.92rem;
+    padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px;
+  }
+  .segmented button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .segmented button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .search{flex:1 1 200px;position:relative}
+  .search input{
+    width:100%;padding:10px 16px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:1rem;
+  }
+  .search input::placeholder{color:var(--muted)}
+  select{
+    padding:10px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;
+  }
+  .result-count{margin:12px 2px 0;color:var(--muted);font-size:.92rem}
+  .result-count strong{color:var(--ink)}
+
+  /* ---------- Cartes ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 0 8px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+  }
+  .card-top{display:flex;align-items:flex-start;gap:12px}
+  .mono{
+    width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:1.35rem;font-weight:700;
+  }
+  .mono.open{background:var(--open-bg);color:var(--open)}
+  .mono.prop{background:var(--prop-bg);color:var(--prop)}
+  .mono.hyb{background:var(--hyb-bg);color:var(--hyb)}
+  .card h3{margin:2px 0 0;font-size:1.18rem;line-height:1.25}
+  .usage{margin:0;color:var(--muted);font-size:.88rem;font-weight:600}
+  .badge{
+    margin-left:auto;flex:none;font-size:.74rem;font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;padding:6px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .badge.open{background:var(--open-bg);color:var(--open)}
+  .badge.prop{background:var(--prop-bg);color:var(--prop)}
+  .badge.hyb{background:var(--hyb-bg);color:var(--hyb)}
+  .desc{margin:0;color:var(--muted);font-size:.96rem;flex:1}
+  .meta{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:.8rem;font-weight:700;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+  }
+  .empty{
+    grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--muted);
+    background:var(--surface);border:1px dashed var(--line);border-radius:18px;
+  }
+  .empty button{
+    margin-top:14px;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);font-weight:800;
+  }
+
+  /* ---------- Pied ---------- */
+  footer{padding:30px 0 46px;color:var(--muted);font-size:.92rem}
+  footer .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+  footer h2{color:var(--ink);font-size:1.05rem;margin:0 0 8px}
+  footer p{margin:0 0 10px}
+  footer ul{margin:0;padding-left:20px}
+  footer li{margin:4px 0}
+  footer a{font-weight:700;text-decoration:none;padding:4px 0;display:inline-block}
+  footer a:hover{text-decoration:underline}
+
+  @media (max-width:900px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .hero-grid{grid-template-columns:1fr}
+    .legend{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .grid{grid-template-columns:1fr}
+    .wrap{padding:0 16px}
+    .controls{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+    .segmented{width:100%}
+    .segmented button{flex:1;padding:8px 6px;font-size:.86rem}
+    .search{flex-basis:100%}
+    select{width:100%}
+    .hero{padding-top:30px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">LibreTwitter · la liste</p>
+        <h1>Quels réseaux sociaux sont <span class="libre">open source</span>, lesquels sont <span class="prop">propriétaires</span>&nbsp;?</h1>
+        <p class="lede">Le code est-il public et réutilisable, ou fermé et contrôlé par une seule entreprise&nbsp;? Voici les principaux réseaux, classés sans détour — avec les cas hybrides, là où une partie seulement est ouverte.</p>
+      </div>
+      <div class="stats" aria-label="Répartition de la liste">
+        <div class="stat open"><b id="count-open">–</b><span>Open source</span></div>
+        <div class="stat prop"><b id="count-prop">–</b><span>Propriétaires</span></div>
+        <div class="stat hyb"><b id="count-hyb">–</b><span>Hybrides</span></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <article>
+        <h2><span class="dot open"></span>Open source</h2>
+        <p>Le code source est public sous une licence libre (AGPL, MIT, GPL…). On peut l'étudier, le modifier et souvent héberger sa propre instance.</p>
+      </article>
+      <article>
+        <h2><span class="dot prop"></span>Propriétaire</h2>
+        <p>Le code est fermé. Le service, ses règles et son algorithme appartiennent à l'entreprise qui l'exploite, sans possibilité d'auto-hébergement.</p>
+      </article>
+      <article>
+        <h2><span class="dot hyb"></span>Hybride</h2>
+        <p>Une partie est ouverte — le protocole ou les applications — mais le serveur principal ou l'infrastructure reste fermé ou centralisé.</p>
+      </article>
+    </div>
+    <p class="note"><strong>Attention :</strong> open source ne veut pas dire gratuit, ni privé, ni décentralisé. Ce sont trois questions différentes — ici, on ne tranche que celle du code.</p>
+  </section>
+
+  <section class="controls" aria-label="Filtrer la liste">
+    <div class="controls-row">
+      <div class="segmented" role="group" aria-label="Statut du code">
+        <button type="button" data-filter="all" aria-pressed="true">Tous</button>
+        <button type="button" data-filter="open" aria-pressed="false">Open source</button>
+        <button type="button" data-filter="prop" aria-pressed="false">Propriétaires</button>
+        <button type="button" data-filter="hyb" aria-pressed="false">Hybrides</button>
+      </div>
+      <div class="search">
+        <input id="search" type="search" placeholder="Rechercher un réseau… (ex. Mastodon)" aria-label="Rechercher un réseau" />
+      </div>
+      <select id="usage" aria-label="Filtrer par usage">
+        <option value="all">Tous les usages</option>
+        <option value="Microblogging">Microblogging</option>
+        <option value="Photo &amp; vidéo">Photo &amp; vidéo</option>
+        <option value="Communautés">Communautés</option>
+        <option value="Messagerie">Messagerie</option>
+        <option value="Généraliste">Généraliste</option>
+        <option value="Professionnel">Professionnel</option>
+      </select>
+    </div>
+    <p class="result-count" id="result-count" role="status"></p>
+  </section>
+
+  <section class="grid" id="grid" aria-label="Liste des réseaux sociaux"></section>
+
+  <footer>
+    <div class="box">
+      <h2>Sources et méthode</h2>
+      <p>Classement vérifié le 28 décembre 2026, à partir des licences publiques des projets (AGPL-3.0 pour la plupart des logiciels du Fediverse, MIT/Apache-2.0 pour Bluesky et son protocole AT) et de comparatifs de référence. Un réseau est dit «&nbsp;hybride&nbsp;» quand le protocole ou les applications sont ouverts mais que le serveur principal reste fermé ou opéré par une seule entreprise.</p>
+      <ul>
+        <li><a href="https://en.wikipedia.org/wiki/Comparison_of_software_and_protocols_for_federated_social_networking" target="_blank" rel="noopener">Comparaison des logiciels et protocoles de réseaux sociaux fédérés (Wikipedia)</a></li>
+        <li><a href="https://privacyratings.com/open-source/social-networks/" target="_blank" rel="noopener">Réseaux sociaux open source évalués (Privacy Ratings)</a></li>
+        <li><a href="https://github.com/nazimboudeffa/libretwitter-static" target="_blank" rel="noopener">Le dépôt libretwitter-static sur GitHub</a> — cette page en est la maquette, prête à y être reprise.</li>
+      </ul>
+    </div>
+  </footer>
+</main>
+
+<script>
+var NETWORKS = [
+  /* ---------- Open source ---------- */
+  {name:"Mastodon", status:"open", usage:"Microblogging", model:"Fédéré · ActivityPub", license:"AGPL-3.0",
+   desc:"L'alternative libre à X : des instances indépendantes qui se parlent entre elles, sans algorithme imposé ni publicité."},
+  {name:"Misskey", status:"open", usage:"Microblogging", model:"Fédéré · ActivityPub", license:"AGPL-3.0",
+   desc:"Microblogging fédéré né au Japon, riche en réactions et en personnalisation, compatible avec Mastodon."},
+  {name:"Akkoma", status:"open", usage:"Microblogging", model:"Fédéré · ActivityPub", license:"AGPL-3.0",
+   desc:"Serveur de microblogging léger (fork de Pleroma), pensé pour les petites instances auto-hébergées."},
+  {name:"GoToSocial", status:"open", usage:"Microblogging", model:"Fédéré · ActivityPub", license:"AGPL-3.0",
+   desc:"Serveur ActivityPub minimaliste en Go, pour héberger son propre petit coin du Fediverse."},
+  {name:"Pixelfed", status:"open", usage:"Photo & vidéo", model:"Fédéré · ActivityPub", license:"AGPL-3.0",
+   desc:"Partage de photos sans publicité ni algorithme, l'équivalent libre d'Instagram dans le Fediverse."},
+  {name:"PeerTube", status:"open", usage:"Photo & vidéo", model:"Fédéré · pair à pair", license:"AGPL-3.0",
+   desc:"Hébergement vidéo décentralisé créé par Framasoft : les instances se relaient les vidéos en pair à pair."},
+  {name:"Owncast", status:"open", usage:"Photo & vidéo", model:"Auto-hébergé", license:"MIT",
+   desc:"Diffusion en direct (streaming) auto-hébergée, alternative libre à Twitch pour sa propre chaîne."},
+  {name:"Lemmy", status:"open", usage:"Communautés", model:"Fédéré · ActivityPub", license:"AGPL-3.0",
+   desc:"Agrégateur de liens et forums par communautés, l'équivalent libre et fédéré de Reddit."},
+  {name:"Discourse", status:"open", usage:"Communautés", model:"Auto-hébergé", license:"GPL-2.0",
+   desc:"Logiciel de forum moderne, utilisé par de nombreuses communautés techniques et associatives."},
+  {name:"BookWyrm", status:"open", usage:"Communautés", model:"Fédéré · ActivityPub", license:"Open source",
+   desc:"Réseau de lecture fédéré : critiques, listes et suivi de livres, dans l'esprit de Goodreads en libre."},
+  {name:"Friendica", status:"open", usage:"Généraliste", model:"Fédéré · multi-protocoles", license:"AGPL-3.0",
+   desc:"Plateforme sociale fédérée qui parle plusieurs protocoles et sert de pont entre réseaux."},
+  {name:"diaspora*", status:"open", usage:"Généraliste", model:"Fédéré · pods", license:"AGPL-3.0",
+   desc:"L'un des plus anciens réseaux fédérés (2010), organisé en « pods » indépendants et cercles de contacts."},
+  {name:"Nostr", status:"open", usage:"Microblogging", model:"Protocole ouvert · relais", license:"Protocole libre",
+   desc:"Pas un site mais un protocole ouvert : des relais et des applications libres, sans serveur central."},
+  {name:"Signal", status:"open", usage:"Messagerie", model:"Centralisé · chiffré", license:"AGPL-3.0",
+   desc:"Messagerie chiffrée de bout en bout dont les applications et le serveur sont open source."},
+  {name:"Matrix / Element", status:"open", usage:"Messagerie", model:"Fédéré · protocole ouvert", license:"AGPL-3.0 / Apache-2.0",
+   desc:"Protocole de communication ouvert et fédéré : les serveurs (Synapse) et les clients (Element) sont open source et auto-hébergeables."},
+
+  /* ---------- Hybrides ---------- */
+  {name:"Bluesky", status:"hyb", usage:"Microblogging", model:"Protocole AT · service central", license:"MIT / Apache-2.0",
+   desc:"Application et protocole (AT Protocol) open source, mais le service principal reste opéré par Bluesky Social PBC."},
+  {name:"Telegram", status:"hyb", usage:"Messagerie", model:"Centralisé", license:"Clients ouverts, serveur fermé",
+   desc:"Les applications sont open source, mais le code du serveur — celui qui stocke les messages — reste propriétaire."},
+  /* ---------- Propriétaires ---------- */
+  {name:"X (Twitter)", status:"prop", usage:"Microblogging", model:"Centralisé", license:"Code fermé",
+   desc:"Le réseau de microblogging historique, racheté en 2022 : code, algorithme et règles sont entièrement fermés."},
+  {name:"Threads", status:"prop", usage:"Microblogging", model:"Centralisé · Meta", license:"Code fermé",
+   desc:"Le microblogging de Meta, lié à Instagram. Fédération ActivityPub partielle, mais code propriétaire."},
+  {name:"Facebook", status:"prop", usage:"Généraliste", model:"Centralisé · Meta", license:"Code fermé",
+   desc:"Le plus grand réseau social généraliste, exploité par Meta, sans aucune ouverture du code."},
+  {name:"Instagram", status:"prop", usage:"Photo & vidéo", model:"Centralisé · Meta", license:"Code fermé",
+   desc:"Partage de photos et vidéos de Meta, piloté par un algorithme de recommandation fermé."},
+  {name:"TikTok", status:"prop", usage:"Photo & vidéo", model:"Centralisé · ByteDance", license:"Code fermé",
+   desc:"Vidéos courtes et fil algorithmique « Pour toi », entièrement propriétaire."},
+  {name:"YouTube", status:"prop", usage:"Photo & vidéo", model:"Centralisé · Google", license:"Code fermé",
+   desc:"La plateforme vidéo de Google : hébergement, recommandation et modération sont fermés."},
+  {name:"Twitch", status:"prop", usage:"Photo & vidéo", model:"Centralisé · Amazon", license:"Code fermé",
+   desc:"Diffusion en direct appartenant à Amazon, code et infrastructure propriétaires."},
+  {name:"Snapchat", status:"prop", usage:"Photo & vidéo", model:"Centralisé · Snap", license:"Code fermé",
+   desc:"Messages et stories éphémères, application et serveurs entièrement propriétaires."},
+  {name:"Pinterest", status:"prop", usage:"Photo & vidéo", model:"Centralisé", license:"Code fermé",
+   desc:"Tableaux d'images et découverte visuelle, service propriétaire financé par la publicité."},
+  {name:"Reddit", status:"prop", usage:"Communautés", model:"Centralisé", license:"Code fermé",
+   desc:"Forums par communautés (subreddits). Le code, autrefois partiellement ouvert, est aujourd'hui fermé."},
+  {name:"Discord", status:"prop", usage:"Communautés", model:"Centralisé", license:"Code fermé",
+   desc:"Serveurs de discussion texte et voix pour communautés, entièrement propriétaire."},
+  {name:"LinkedIn", status:"prop", usage:"Professionnel", model:"Centralisé · Microsoft", license:"Code fermé",
+   desc:"Le réseau professionnel de Microsoft, code fermé et données exploitées par la plateforme."},
+  {name:"WhatsApp", status:"prop", usage:"Messagerie", model:"Centralisé · Meta", license:"Code fermé",
+   desc:"Messagerie chiffrée de bout en bout, mais applications et serveurs propriétaires (Meta)."}
+];
+
+var LABELS = {open:"Open source", prop:"Propriétaire", hyb:"Hybride"};
+var state = {filter:"all", query:"", usage:"all"};
+
+var grid = document.getElementById("grid");
+var countEl = document.getElementById("result-count");
+
+function counts(){
+  var c = {open:0, prop:0, hyb:0};
+  NETWORKS.forEach(function(n){ c[n.status]++; });
+  document.getElementById("count-open").textContent = c.open;
+  document.getElementById("count-prop").textContent = c.prop;
+  document.getElementById("count-hyb").textContent = c.hyb;
+}
+
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function render(){
+  var q = state.query.trim().toLowerCase();
+  var list = NETWORKS.filter(function(n){
+    if(state.filter !== "all" && n.status !== state.filter) return false;
+    if(state.usage !== "all" && n.usage !== state.usage) return false;
+    if(q && (n.name + " " + n.usage + " " + n.desc + " " + n.license).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+
+  if(!list.length){
+    grid.innerHTML = '<div class="empty"><p>Aucun réseau ne correspond à ces critères.</p>' +
+      '<button type="button" id="reset">Réinitialiser les filtres</button></div>';
+    document.getElementById("reset").addEventListener("click", reset);
+  } else {
+    grid.innerHTML = list.map(function(n){
+      return '<article class="card">' +
+        '<div class="card-top">' +
+          '<div class="mono ' + n.status + '" aria-hidden="true">' + esc(n.name.charAt(0).toUpperCase()) + '</div>' +
+          '<div><h3>' + esc(n.name) + '</h3><p class="usage">' + esc(n.usage) + '</p></div>' +
+          '<span class="badge ' + n.status + '">' + LABELS[n.status] + '</span>' +
+        '</div>' +
+        '<p class="desc">' + esc(n.desc) + '</p>' +
+        '<div class="meta"><span class="chip">' + esc(n.license) + '</span>' +
+        '<span class="chip">' + esc(n.model) + '</span></div>' +
+      '</article>';
+    }).join("");
+  }
+
+  countEl.innerHTML = "<strong>" + list.length + "</strong> réseau" + (list.length > 1 ? "x" : "") +
+    " affiché" + (list.length > 1 ? "s" : "") + " sur " + NETWORKS.length + ".";
+}
+
+function reset(){
+  state = {filter:"all", query:"", usage:"all"};
+  document.getElementById("search").value = "";
+  document.getElementById("usage").value = "all";
+  document.querySelectorAll(".segmented button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.filter === "all" ? "true" : "false");
+  });
+  render();
+}
+
+document.querySelectorAll(".segmented button").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.filter = b.dataset.filter;
+    document.querySelectorAll(".segmented button").forEach(function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    render();
+  });
+});
+document.getElementById("search").addEventListener("input", function(e){
+  state.query = e.target.value; render();
+});
+document.getElementById("usage").addEventListener("change", function(e){
+  state.usage = e.target.value; render();
+});
+
+counts();
+render();
+</script>
+</body>
+</html>
