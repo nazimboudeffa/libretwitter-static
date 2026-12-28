@@ -131,6 +131,41 @@
     background:var(--accent);color:var(--accent-ink);font-weight:800;
   }
 
+  /* ---------- Algorithmes ---------- */
+  .algo{padding:34px 0 8px;scroll-margin-top:16px}
+  .algo-head{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start;margin-bottom:20px}
+  .algo h2{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:clamp(1.7rem,3.6vw,2.4rem);line-height:1.15;margin:0;
+  }
+  .algo h2 .accent{color:var(--accent)}
+  .algo-intro{margin:4px 0 0;color:var(--muted);font-size:1.02rem}
+  .algo-intro strong{color:var(--ink)}
+  .algo-rows{border-top:1px solid var(--line)}
+  .algo-row{
+    display:grid;grid-template-columns:64px 1fr 1.4fr;gap:18px;
+    padding:20px 4px;border-bottom:1px solid var(--line);align-items:start;
+  }
+  .algo-num{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:1.5rem;font-weight:700;color:var(--accent);line-height:1.2;
+  }
+  .algo-row h3{margin:0 0 4px;font-size:1.12rem;line-height:1.3}
+  .algo-examples{margin:0;color:var(--muted);font-size:.9rem;font-weight:600}
+  .algo-row .algo-text{margin:0;color:var(--muted);font-size:.97rem}
+  .algo-row .algo-text strong{color:var(--ink)}
+  .algo-closing{
+    margin-top:20px;background:var(--surface);border:1px solid var(--line);
+    border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);
+  }
+  .algo-closing p{margin:0 0 14px;color:var(--muted)}
+  .algo-closing p strong{color:var(--ink)}
+  .algo-questions{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .algo-questions li{
+    font-size:.88rem;font-weight:700;color:var(--accent);
+    background:var(--surface-2);border-radius:999px;padding:7px 14px;
+  }
+
   /* ---------- Pied ---------- */
   footer{padding:30px 0 46px;color:var(--muted);font-size:.92rem}
   footer .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
@@ -145,6 +180,9 @@
     .grid{grid-template-columns:repeat(2,1fr)}
     .hero-grid{grid-template-columns:1fr}
     .legend{grid-template-columns:1fr}
+    .algo-head{grid-template-columns:1fr;gap:12px}
+    .algo-row{grid-template-columns:44px 1fr}
+    .algo-row .algo-text{grid-column:2}
   }
   @media (max-width:600px){
     .grid{grid-template-columns:1fr}
@@ -190,7 +228,53 @@
         <p>Une partie est ouverte — le protocole ou les applications — mais le serveur principal ou l'infrastructure reste fermé ou centralisé.</p>
       </article>
     </div>
-    <p class="note"><strong>Attention :</strong> open source ne veut pas dire gratuit, ni privé, ni décentralisé. Ce sont trois questions différentes — ici, on ne tranche que celle du code.</p>
+    <p class="note"><strong>Attention :</strong> open source ne veut pas dire gratuit, ni privé, ni décentralisé. Ce sont trois questions différentes — ici, on ne tranche que celle du code. Une autre question concerne l'ordre d'affichage des publications&nbsp;: <a href="#algorithmes">comment les algorithmes classent-ils un fil&nbsp;?</a></p>
+  </section>
+
+  <section class="algo" id="algorithmes" aria-labelledby="algo-title">
+    <div class="algo-head">
+      <h2 id="algo-title">Comment fonctionnent les <span class="accent">algorithmes</span> des fils&nbsp;?</h2>
+      <p class="algo-intro">Un algorithme de fil est l'ensemble des règles qui déterminent <strong>l'ordre d'affichage des publications</strong> et, selon les réseaux, l'ajout de contenus suggérés. Ces règles varient d'un service à l'autre. On peut les regrouper en trois grandes familles.</p>
+    </div>
+
+    <div class="algo-rows">
+      <article class="algo-row">
+        <div class="algo-num" aria-hidden="true">01</div>
+        <div>
+          <h3>L'affichage chronologique</h3>
+          <p class="algo-examples">Mastodon, Pixelfed, la plupart du Fediverse</p>
+        </div>
+        <p class="algo-text">Les publications des comptes suivis s'affichent de la plus récente à la plus ancienne, sans classement selon leur popularité. La découverte de nouveaux comptes passe alors par d'autres moyens&nbsp;: recherche, hashtags, partages par d'autres utilisateurs, ou pages d'exploration lorsqu'elles existent.</p>
+      </article>
+
+      <article class="algo-row">
+        <div class="algo-num" aria-hidden="true">02</div>
+        <div>
+          <h3>Le classement par engagement</h3>
+          <p class="algo-examples">X, TikTok, Instagram, Facebook, YouTube…</p>
+        </div>
+        <p class="algo-text">Le fil estime, pour chaque publication, la probabilité d'une interaction — mention J'aime, commentaire, partage, durée de visionnage — et affiche en premier celles dont le score est le plus élevé. Ce type de classement inclut souvent des publications de comptes non suivis. Les signaux exacts et leur pondération sont propres à chaque plateforme et peuvent évoluer au fil du temps.</p>
+      </article>
+
+      <article class="algo-row">
+        <div class="algo-num" aria-hidden="true">03</div>
+        <div>
+          <h3>Le choix du mode de classement</h3>
+          <p class="algo-examples">Bluesky et ses fils personnalisés, les tris de Lemmy, les applications Nostr</p>
+        </div>
+        <p class="algo-text">Plusieurs modes de classement sont proposés — par date, par activité récente, par popularité, ou sous forme de fils thématiques créés par des utilisateurs — et chaque personne sélectionne celui qu'elle souhaite utiliser. Le mode affiché par défaut dépend du service.</p>
+      </article>
+    </div>
+
+    <div class="algo-closing">
+      <p>Le type de classement et le statut du code sont <strong>deux caractéristiques distinctes</strong>. Un logiciel open source peut proposer un classement par popularité, et un service propriétaire peut proposer un affichage chronologique. Pour décrire le fonctionnement d'un fil, on peut notamment examiner les points suivants&nbsp;:</p>
+      <ul class="algo-questions" aria-label="Points permettant de décrire le fonctionnement d'un fil">
+        <li>Quel critère détermine l'ordre d'affichage&nbsp;?</li>
+        <li>Quels signaux sont pris en compte&nbsp;?</li>
+        <li>Le mode de classement peut-il être changé&nbsp;?</li>
+        <li>Des comptes non suivis sont-ils suggérés&nbsp;?</li>
+      </ul>
+    </div>
   </section>
 
   <section class="controls" aria-label="Filtrer la liste">
