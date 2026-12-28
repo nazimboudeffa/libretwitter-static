@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>LibreTwitter — Les algorithmes des fils</title>
+<style>
+  :root{
+    --bg:#eef3f8; --surface:#ffffff; --surface-2:#e3edf6;
+    --ink:#0f1e2e; --muted:#52677c; --line:#cfdde9;
+    --accent:#0b6e99; --accent-ink:#ffffff;
+    --open:#0f7a4d; --open-bg:#e2f4ea;
+    --prop:#b03a2e; --prop-bg:#fbe9e6;
+    --hyb:#6d4fc2; --hyb-bg:#ece7fb;
+    --ok:#0f7a4d; --ok-bg:#e2f4ea;
+    --warn:#9a5b00; --warn-bg:#fdf0d3;
+    --bad:#b3261e; --bad-bg:#fbe7e4;
+    --shadow:0 10px 30px rgba(15,30,46,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1622; --surface:#122334; --surface-2:#182f45;
+      --ink:#ecf4fb; --muted:#a7bccd; --line:#27445e;
+      --accent:#3db3dd; --accent-ink:#06222f;
+      --open:#4ade9e; --open-bg:#123528;
+      --prop:#ff9d8f; --prop-bg:#3d201c;
+      --hyb:#c0aaff; --hyb-bg:#2c2350;
+      --ok:#4ade9e; --ok-bg:#123528;
+      --warn:#f2c266; --warn-bg:#3a2d10;
+      --bad:#ff9a92; --bad-bg:#3d1a17;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit; min-height:44px}
+  a{color:var(--accent)}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:44px 0 26px}
+  .hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:end}
+  .kicker{font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+  h1{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:clamp(2.1rem,5.2vw,3.6rem);line-height:1.08;margin:0 0 16px;font-weight:700;
+  }
+  h1 .libre{color:var(--open)} h1 .prop{color:var(--prop)}
+  .lede{font-size:1.08rem;color:var(--muted);max-width:38rem;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:center;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:1.9rem;line-height:1;font-family:"Iowan Old Style",Palatino,Georgia,serif}
+  .stat span{display:block;margin-top:6px;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .stat.open b{color:var(--open)} .stat.prop b{color:var(--prop)} .stat.hyb b{color:var(--hyb)}
+
+  /* ---------- Légende ---------- */
+  .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 6px}
+  .legend article{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .legend h2{font-size:1rem;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .dot.open{background:var(--open)} .dot.prop{background:var(--prop)} .dot.hyb{background:var(--hyb)}
+  .legend p{margin:0;color:var(--muted);font-size:.94rem}
+  .note{color:var(--muted);font-size:.92rem;margin:14px 2px 0}
+  .note strong{color:var(--ink)}
+
+  /* ---------- Contrôles ---------- */
+  .controls{
+    position:sticky;top:0;z-index:10;margin:22px -20px 0;padding:14px 20px;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .controls-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .segmented{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px}
+  .segmented button{
+    border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.92rem;
+    padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px;
+  }
+  .segmented button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .segmented button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .search{flex:1 1 200px;position:relative}
+  .search input{
+    width:100%;padding:10px 16px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:1rem;
+  }
+  .search input::placeholder{color:var(--muted)}
+  select{
+    padding:10px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer;
+  }
+  .result-count{margin:12px 2px 0;color:var(--muted);font-size:.92rem}
+  .result-count strong{color:var(--ink)}
+
+  /* ---------- Cartes ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 0 8px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+  }
+  .card-top{display:flex;align-items:flex-start;gap:12px}
+  .mono{
+    width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:1.35rem;font-weight:700;
+  }
+  .mono.open{background:var(--open-bg);color:var(--open)}
+  .mono.prop{background:var(--prop-bg);color:var(--prop)}
+  .mono.hyb{background:var(--hyb-bg);color:var(--hyb)}
+  .card h3{margin:2px 0 0;font-size:1.18rem;line-height:1.25}
+  .usage{margin:0;color:var(--muted);font-size:.88rem;font-weight:600}
+  .badge{
+    margin-left:auto;flex:none;font-size:.74rem;font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;padding:6px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .badge.open{background:var(--open-bg);color:var(--open)}
+  .badge.prop{background:var(--prop-bg);color:var(--prop)}
+  .badge.hyb{background:var(--hyb-bg);color:var(--hyb)}
+  .desc{margin:0;color:var(--muted);font-size:.96rem;flex:1}
+  .meta{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:.8rem;font-weight:700;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+  }
+  .empty{
+    grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--muted);
+    background:var(--surface);border:1px dashed var(--line);border-radius:18px;
+  }
+  .empty button{
+    margin-top:14px;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);font-weight:800;
+  }
+
+  /* ---------- Algorithmes ---------- */
+  .algo{padding:34px 0 8px;scroll-margin-top:16px}
+  .algo-head{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start;margin-bottom:20px}
+  .algo h2{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:clamp(1.7rem,3.6vw,2.4rem);line-height:1.15;margin:0;
+  }
+  .algo h2 .accent{color:var(--accent)}
+  .algo-intro{margin:4px 0 0;color:var(--muted);font-size:1.02rem}
+  .algo-intro strong{color:var(--ink)}
+  .algo-rows{border-top:1px solid var(--line)}
+  .algo-row{
+    display:grid;grid-template-columns:64px 1fr 1.4fr;gap:18px;
+    padding:20px 4px;border-bottom:1px solid var(--line);align-items:start;
+  }
+  .algo-num{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:1.5rem;font-weight:700;color:var(--accent);line-height:1.2;
+  }
+  .algo-row h3{margin:0 0 4px;font-size:1.12rem;line-height:1.3}
+  .algo-examples{margin:0;color:var(--muted);font-size:.9rem;font-weight:600}
+  .algo-row .algo-text{margin:0;color:var(--muted);font-size:.97rem}
+  .algo-row .algo-text strong{color:var(--ink)}
+  .algo-closing{
+    margin-top:20px;background:var(--surface);border:1px solid var(--line);
+    border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);
+  }
+  .algo-closing p{margin:0 0 14px;color:var(--muted)}
+  .algo-closing p strong{color:var(--ink)}
+  .algo-questions{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .algo-questions li{
+    font-size:.88rem;font-weight:700;color:var(--accent);
+    background:var(--surface-2);border-radius:999px;padding:7px 14px;
+  }
+
+  /* ---------- Règles communautaires ---------- */
+  .rules{padding:34px 0 8px;scroll-margin-top:16px}
+  .rules-head{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start;margin-bottom:20px}
+  .rules h2{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:clamp(1.7rem,3.6vw,2.4rem);line-height:1.15;margin:0;
+  }
+  .rules h2 .accent{color:var(--accent)}
+  .rules-intro{margin:4px 0 0;color:var(--muted);font-size:1.02rem}
+  .rules-intro strong{color:var(--ink)}
+  .tester{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;padding:22px;box-shadow:var(--shadow);
+  }
+  .tester h3{margin:0 0 6px;font-size:1.2rem}
+  .tester .tester-intro{margin:0 0 14px;color:var(--muted);font-size:.97rem}
+  .tester label{font-weight:700;display:block;margin-bottom:8px}
+  .tester textarea{
+    width:100%;min-height:124px;resize:vertical;border:1px solid var(--line);
+    border-radius:14px;background:var(--surface-2);color:var(--ink);
+    padding:14px 16px;font:inherit;font-size:1rem;
+  }
+  .tester textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .tester-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .tester-actions button{
+    border:1px solid var(--line);border-radius:999px;padding:10px 20px;cursor:pointer;
+    background:var(--surface);color:var(--ink);font-weight:700;
+  }
+  .tester-actions button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .tester-actions button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .tester .hint{margin:12px 0 0;color:var(--muted);font-size:.88rem}
+  .verdict{display:none;margin-top:18px;border-radius:14px;padding:18px;border:1.5px solid var(--line)}
+  .verdict.show{display:block}
+  .verdict.green{background:var(--ok-bg);border-color:var(--ok)}
+  .verdict.amber{background:var(--warn-bg);border-color:var(--warn)}
+  .verdict.red{background:var(--bad-bg);border-color:var(--bad)}
+  .verdict h4{margin:0 0 6px;font-size:1.15rem}
+  .verdict p{margin:0;color:var(--muted)}
+  .verdict ul{margin:12px 0 0;padding-left:20px;display:grid;gap:8px}
+  .verdict .fix{color:var(--muted);font-size:.94rem}
+  .verdict-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .verdict-chips span{
+    font-size:.82rem;font-weight:700;padding:5px 11px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);
+  }
+
+  /* ---------- Pied ---------- */
+  footer{padding:30px 0 46px;color:var(--muted);font-size:.92rem}
+  footer .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+  footer h2{color:var(--ink);font-size:1.05rem;margin:0 0 8px}
+  footer p{margin:0 0 10px}
+  footer ul{margin:0;padding-left:20px}
+  footer li{margin:4px 0}
+  footer a{font-weight:700;text-decoration:none;padding:4px 0;display:inline-block}
+  footer a:hover{text-decoration:underline}
+
+  @media (max-width:900px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .hero-grid{grid-template-columns:1fr}
+    .legend{grid-template-columns:1fr}
+    .algo-head{grid-template-columns:1fr;gap:12px}
+    .rules-head{grid-template-columns:1fr;gap:12px}
+    .algo-row{grid-template-columns:44px 1fr}
+    .algo-row .algo-text{grid-column:2}
+  }
+  @media (max-width:600px){
+    .grid{grid-template-columns:1fr}
+    .wrap{padding:0 16px}
+    .controls{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+    .segmented{width:100%}
+    .segmented button{flex:1;padding:8px 6px;font-size:.86rem}
+    .search{flex-basis:100%}
+    select{width:100%}
+    .hero{padding-top:30px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  .topnav{display:flex;gap:18px;flex-wrap:wrap;padding:18px 0 0;font-weight:600}
+  .topnav a{color:inherit;text-decoration:none;opacity:.65}
+  .topnav a[aria-current="page"]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="topnav" aria-label="Pages du site"><a href="index.html">La liste</a><a href="algorithmes.html" aria-current="page">Algorithmes</a><a href="regles.html">Règles communautaires</a></nav>
+  <section class="algo" id="algorithmes" aria-labelledby="algo-title">
+    <div class="algo-head">
+      <h2 id="algo-title">Comment fonctionnent les <span class="accent">algorithmes</span> des fils&nbsp;?</h2>
+      <p class="algo-intro">Un algorithme de fil est l'ensemble des règles qui déterminent <strong>l'ordre d'affichage des publications</strong> et, selon les réseaux, l'ajout de contenus suggérés. Ces règles varient d'un service à l'autre. On peut les regrouper en trois grandes familles.</p>
+    </div>
+
+    <div class="algo-rows">
+      <article class="algo-row">
+        <div class="algo-num" aria-hidden="true">01</div>
+        <div>
+          <h3>L'affichage chronologique</h3>
+          <p class="algo-examples">Mastodon, Pixelfed, la plupart du Fediverse</p>
+        </div>
+        <p class="algo-text">Les publications des comptes suivis s'affichent de la plus récente à la plus ancienne, sans classement selon leur popularité. La découverte de nouveaux comptes passe alors par d'autres moyens&nbsp;: recherche, hashtags, partages par d'autres utilisateurs, ou pages d'exploration lorsqu'elles existent.</p>
+      </article>
+
+      <article class="algo-row">
+        <div class="algo-num" aria-hidden="true">02</div>
+        <div>
+          <h3>Le classement par engagement</h3>
+          <p class="algo-examples">X, TikTok, Instagram, Facebook, YouTube…</p>
+        </div>
+        <p class="algo-text">Le fil estime, pour chaque publication, la probabilité d'une interaction — mention J'aime, commentaire, partage, durée de visionnage — et affiche en premier celles dont le score est le plus élevé. Ce type de classement inclut souvent des publications de comptes non suivis. Les signaux exacts et leur pondération sont propres à chaque plateforme et peuvent évoluer au fil du temps.</p>
+      </article>
+
+      <article class="algo-row">
+        <div class="algo-num" aria-hidden="true">03</div>
+        <div>
+          <h3>Le choix du mode de classement</h3>
+          <p class="algo-examples">Bluesky et ses fils personnalisés, les tris de Lemmy, les applications Nostr</p>
+        </div>
+        <p class="algo-text">Plusieurs modes de classement sont proposés — par date, par activité récente, par popularité, ou sous forme de fils thématiques créés par des utilisateurs — et chaque personne sélectionne celui qu'elle souhaite utiliser. Le mode affiché par défaut dépend du service.</p>
+      </article>
+    </div>
+
+    <div class="algo-closing">
+      <p>Le type de classement et le statut du code sont <strong>deux caractéristiques distinctes</strong>. Un logiciel open source peut proposer un classement par popularité, et un service propriétaire peut proposer un affichage chronologique. Pour décrire le fonctionnement d'un fil, on peut notamment examiner les points suivants&nbsp;:</p>
+      <ul class="algo-questions" aria-label="Points permettant de décrire le fonctionnement d'un fil">
+        <li>Quel critère détermine l'ordre d'affichage&nbsp;?</li>
+        <li>Quels signaux sont pris en compte&nbsp;?</li>
+        <li>Le mode de classement peut-il être changé&nbsp;?</li>
+        <li>Des comptes non suivis sont-ils suggérés&nbsp;?</li>
+      </ul>
+    </div>
+  </section>
+  <footer>
+    <div class="box">
+      <h2>Sources et méthode</h2>
+      <p>Classement vérifié le 28 décembre 2026, à partir des licences publiques des projets (AGPL-3.0 pour la plupart des logiciels du Fediverse, MIT/Apache-2.0 pour Bluesky et son protocole AT) et de comparatifs de référence. Un réseau est dit «&nbsp;hybride&nbsp;» quand le protocole ou les applications sont ouverts mais que le serveur principal reste fermé ou opéré par une seule entreprise.</p>
+      <ul>
+        <li><a href="https://en.wikipedia.org/wiki/Comparison_of_software_and_protocols_for_federated_social_networking" target="_blank" rel="noopener">Comparaison des logiciels et protocoles de réseaux sociaux fédérés (Wikipedia)</a></li>
+        <li><a href="https://privacyratings.com/open-source/social-networks/" target="_blank" rel="noopener">Réseaux sociaux open source évalués (Privacy Ratings)</a></li>
+        <li>Une page de <a href="https://codewithadu.de">codewithadu.de</a>.</li>
+      </ul>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

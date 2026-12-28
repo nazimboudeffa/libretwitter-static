@@ -14,6 +14,9 @@
     --open:#0f7a4d; --open-bg:#e2f4ea;
     --prop:#b03a2e; --prop-bg:#fbe9e6;
     --hyb:#6d4fc2; --hyb-bg:#ece7fb;
+    --ok:#0f7a4d; --ok-bg:#e2f4ea;
+    --warn:#9a5b00; --warn-bg:#fdf0d3;
+    --bad:#b3261e; --bad-bg:#fbe7e4;
     --shadow:0 10px 30px rgba(15,30,46,.08);
   }
   @media (prefers-color-scheme: dark){
@@ -24,6 +27,9 @@
       --open:#4ade9e; --open-bg:#123528;
       --prop:#ff9d8f; --prop-bg:#3d201c;
       --hyb:#c0aaff; --hyb-bg:#2c2350;
+      --ok:#4ade9e; --ok-bg:#123528;
+      --warn:#f2c266; --warn-bg:#3a2d10;
+      --bad:#ff9a92; --bad-bg:#3d1a17;
       --shadow:0 10px 30px rgba(0,0,0,.35);
     }
   }
@@ -166,6 +172,52 @@
     background:var(--surface-2);border-radius:999px;padding:7px 14px;
   }
 
+  /* ---------- Règles communautaires ---------- */
+  .rules{padding:34px 0 8px;scroll-margin-top:16px}
+  .rules-head{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:start;margin-bottom:20px}
+  .rules h2{
+    font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:clamp(1.7rem,3.6vw,2.4rem);line-height:1.15;margin:0;
+  }
+  .rules h2 .accent{color:var(--accent)}
+  .rules-intro{margin:4px 0 0;color:var(--muted);font-size:1.02rem}
+  .rules-intro strong{color:var(--ink)}
+  .tester{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;padding:22px;box-shadow:var(--shadow);
+  }
+  .tester h3{margin:0 0 6px;font-size:1.2rem}
+  .tester .tester-intro{margin:0 0 14px;color:var(--muted);font-size:.97rem}
+  .tester label{font-weight:700;display:block;margin-bottom:8px}
+  .tester textarea{
+    width:100%;min-height:124px;resize:vertical;border:1px solid var(--line);
+    border-radius:14px;background:var(--surface-2);color:var(--ink);
+    padding:14px 16px;font:inherit;font-size:1rem;
+  }
+  .tester textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .tester-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .tester-actions button{
+    border:1px solid var(--line);border-radius:999px;padding:10px 20px;cursor:pointer;
+    background:var(--surface);color:var(--ink);font-weight:700;
+  }
+  .tester-actions button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .tester-actions button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .tester .hint{margin:12px 0 0;color:var(--muted);font-size:.88rem}
+  .verdict{display:none;margin-top:18px;border-radius:14px;padding:18px;border:1.5px solid var(--line)}
+  .verdict.show{display:block}
+  .verdict.green{background:var(--ok-bg);border-color:var(--ok)}
+  .verdict.amber{background:var(--warn-bg);border-color:var(--warn)}
+  .verdict.red{background:var(--bad-bg);border-color:var(--bad)}
+  .verdict h4{margin:0 0 6px;font-size:1.15rem}
+  .verdict p{margin:0;color:var(--muted)}
+  .verdict ul{margin:12px 0 0;padding-left:20px;display:grid;gap:8px}
+  .verdict .fix{color:var(--muted);font-size:.94rem}
+  .verdict-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .verdict-chips span{
+    font-size:.82rem;font-weight:700;padding:5px 11px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--line);
+  }
+
   /* ---------- Pied ---------- */
   footer{padding:30px 0 46px;color:var(--muted);font-size:.92rem}
   footer .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
@@ -181,6 +233,7 @@
     .hero-grid{grid-template-columns:1fr}
     .legend{grid-template-columns:1fr}
     .algo-head{grid-template-columns:1fr;gap:12px}
+    .rules-head{grid-template-columns:1fr;gap:12px}
     .algo-row{grid-template-columns:44px 1fr}
     .algo-row .algo-text{grid-column:2}
   }
@@ -195,11 +248,14 @@
     .hero{padding-top:30px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  .topnav{display:flex;gap:18px;flex-wrap:wrap;padding:18px 0 0;font-weight:600}
+  .topnav a{color:inherit;text-decoration:none;opacity:.65}
+  .topnav a[aria-current="page"]{opacity:1;text-decoration:underline;text-underline-offset:4px}
 </style>
 </head>
 <body>
 <main class="wrap">
-
+  <nav class="topnav" aria-label="Pages du site"><a href="index.html" aria-current="page">La liste</a><a href="algorithmes.html">Algorithmes</a><a href="regles.html">Règles communautaires</a></nav>
   <section class="hero">
     <div class="hero-grid">
       <div>
@@ -228,55 +284,8 @@
         <p>Une partie est ouverte — le protocole ou les applications — mais le serveur principal ou l'infrastructure reste fermé ou centralisé.</p>
       </article>
     </div>
-    <p class="note"><strong>Attention :</strong> open source ne veut pas dire gratuit, ni privé, ni décentralisé. Ce sont trois questions différentes — ici, on ne tranche que celle du code. Une autre question concerne l'ordre d'affichage des publications&nbsp;: <a href="#algorithmes">comment les algorithmes classent-ils un fil&nbsp;?</a></p>
+    <p class="note"><strong>Attention :</strong> open source ne veut pas dire gratuit, ni privé, ni décentralisé. Ce sont trois questions différentes — ici, on ne tranche que celle du code. Une autre question concerne l'ordre d'affichage des publications&nbsp;: <a href="algorithmes.html">comment les algorithmes classent-ils un fil&nbsp;?</a> Et une troisième, ce qui peut être publié&nbsp;: <a href="regles.html">que disent les règles communautaires, en général&nbsp;?</a></p>
   </section>
-
-  <section class="algo" id="algorithmes" aria-labelledby="algo-title">
-    <div class="algo-head">
-      <h2 id="algo-title">Comment fonctionnent les <span class="accent">algorithmes</span> des fils&nbsp;?</h2>
-      <p class="algo-intro">Un algorithme de fil est l'ensemble des règles qui déterminent <strong>l'ordre d'affichage des publications</strong> et, selon les réseaux, l'ajout de contenus suggérés. Ces règles varient d'un service à l'autre. On peut les regrouper en trois grandes familles.</p>
-    </div>
-
-    <div class="algo-rows">
-      <article class="algo-row">
-        <div class="algo-num" aria-hidden="true">01</div>
-        <div>
-          <h3>L'affichage chronologique</h3>
-          <p class="algo-examples">Mastodon, Pixelfed, la plupart du Fediverse</p>
-        </div>
-        <p class="algo-text">Les publications des comptes suivis s'affichent de la plus récente à la plus ancienne, sans classement selon leur popularité. La découverte de nouveaux comptes passe alors par d'autres moyens&nbsp;: recherche, hashtags, partages par d'autres utilisateurs, ou pages d'exploration lorsqu'elles existent.</p>
-      </article>
-
-      <article class="algo-row">
-        <div class="algo-num" aria-hidden="true">02</div>
-        <div>
-          <h3>Le classement par engagement</h3>
-          <p class="algo-examples">X, TikTok, Instagram, Facebook, YouTube…</p>
-        </div>
-        <p class="algo-text">Le fil estime, pour chaque publication, la probabilité d'une interaction — mention J'aime, commentaire, partage, durée de visionnage — et affiche en premier celles dont le score est le plus élevé. Ce type de classement inclut souvent des publications de comptes non suivis. Les signaux exacts et leur pondération sont propres à chaque plateforme et peuvent évoluer au fil du temps.</p>
-      </article>
-
-      <article class="algo-row">
-        <div class="algo-num" aria-hidden="true">03</div>
-        <div>
-          <h3>Le choix du mode de classement</h3>
-          <p class="algo-examples">Bluesky et ses fils personnalisés, les tris de Lemmy, les applications Nostr</p>
-        </div>
-        <p class="algo-text">Plusieurs modes de classement sont proposés — par date, par activité récente, par popularité, ou sous forme de fils thématiques créés par des utilisateurs — et chaque personne sélectionne celui qu'elle souhaite utiliser. Le mode affiché par défaut dépend du service.</p>
-      </article>
-    </div>
-
-    <div class="algo-closing">
-      <p>Le type de classement et le statut du code sont <strong>deux caractéristiques distinctes</strong>. Un logiciel open source peut proposer un classement par popularité, et un service propriétaire peut proposer un affichage chronologique. Pour décrire le fonctionnement d'un fil, on peut notamment examiner les points suivants&nbsp;:</p>
-      <ul class="algo-questions" aria-label="Points permettant de décrire le fonctionnement d'un fil">
-        <li>Quel critère détermine l'ordre d'affichage&nbsp;?</li>
-        <li>Quels signaux sont pris en compte&nbsp;?</li>
-        <li>Le mode de classement peut-il être changé&nbsp;?</li>
-        <li>Des comptes non suivis sont-ils suggérés&nbsp;?</li>
-      </ul>
-    </div>
-  </section>
-
   <section class="controls" aria-label="Filtrer la liste">
     <div class="controls-row">
       <div class="segmented" role="group" aria-label="Statut du code">
@@ -300,9 +309,7 @@
     </div>
     <p class="result-count" id="result-count" role="status"></p>
   </section>
-
   <section class="grid" id="grid" aria-label="Liste des réseaux sociaux"></section>
-
   <footer>
     <div class="box">
       <h2>Sources et méthode</h2>
@@ -310,7 +317,7 @@
       <ul>
         <li><a href="https://en.wikipedia.org/wiki/Comparison_of_software_and_protocols_for_federated_social_networking" target="_blank" rel="noopener">Comparaison des logiciels et protocoles de réseaux sociaux fédérés (Wikipedia)</a></li>
         <li><a href="https://privacyratings.com/open-source/social-networks/" target="_blank" rel="noopener">Réseaux sociaux open source évalués (Privacy Ratings)</a></li>
-        <li><a href="https://github.com/nazimboudeffa/libretwitter-static" target="_blank" rel="noopener">Le dépôt libretwitter-static sur GitHub</a> — cette page en est la maquette, prête à y être reprise.</li>
+        <li>Une page de <a href="https://codewithadu.de">codewithadu.de</a>.</li>
       </ul>
     </div>
   </footer>
@@ -453,15 +460,133 @@ document.querySelectorAll(".segmented button").forEach(function(b){
     render();
   });
 });
-document.getElementById("search").addEventListener("input", function(e){
+var _s=document.getElementById("search"); if(_s) _s.addEventListener("input", function(e){
   state.query = e.target.value; render();
 });
-document.getElementById("usage").addEventListener("change", function(e){
+var _u=document.getElementById("usage"); if(_u) _u.addEventListener("change", function(e){
   state.usage = e.target.value; render();
 });
 
-counts();
-render();
+if(grid){ counts(); render(); }
+
+/* ---------- Filtre règles communautaires (analyse locale) ---------- */
+(function(){
+  var draft = document.getElementById("draft");
+  if(!draft) return;
+  var verdict = document.getElementById("verdict");
+
+  var RULES = [
+    {level:"red", label:"Insulte ou attaque personnelle",
+     words:["connard","connasse","salaud","salope","enculé","encule","enfoiré","enfoire","abruti","débile","debile","crétin","cretin","ordure","pourriture","bâtard","batard","pute","fdp","ntm","ta gueule","ferme ta gueule","dégage","degage","minable","pour des cons","espèce de con","espece de con","bande de cons"],
+     fix:"La plupart des règles distinguent la critique d'une idée, autorisée, de l'attaque contre une personne. Reformuler sur l'acte ou la décision réduit le risque."},
+    {level:"red", label:"Menace ou violence",
+     words:["je vais te tuer","tu vas mourir","crève","creve","à mort","a mort","on va te retrouver","je sais où tu habites","je sais ou tu habites","lyncher","pendre","fusiller","ça va mal finir pour toi","ca va mal finir pour toi","tu vas payer"],
+     fix:"Les menaces, même présentées comme de l'humour, font partie des infractions les plus sanctionnées."},
+    {level:"red", label:"Généralisation sur un groupe",
+     patterns:[/tous les [a-zàâäéèêëîïôöùûüç-]+ sont/i,/ces gens[- ]là/i,/ces gens[- ]la/i,/ils sont tous pareils/i,/rentrez chez vous/i,/retourne dans ton pays/i,/on n['’]en veut pas ici/i],
+     fix:"Attribuer un comportement à tout un groupe relève en général des propos haineux. Un acte précis ou un exemple concret n'est pas traité de la même façon."},
+    {level:"amber", label:"Mot codé / produit réglementé",
+     words:["salade","beuh","shit","weed","cannabis","cbd","coke","cocaïne","cocaine","héroïne","heroine","joint","pétard","petard","fumette","dealer","deal","thune facile"],
+     fix:"Les mots codés sont identifiés par les systèmes de modération. Débattre d'une loi en termes clairs n'est pas la même chose que valoriser ou vendre un produit."},
+    {level:"amber", label:"Accusation sans preuve",
+     words:["vendu","vendus","traître","traitre","traîtres","traitres","corrompu","corrompus","dictature","dictateur","mafieux","pourri","pourris","escroc","escrocs","voleur","voleurs"],
+     fix:"Sans source, ces termes peuvent être lus comme une attaque ou une diffamation. Critiquer une décision et ses effets concrets est en général mieux toléré."},
+    {level:"amber", label:"Promesse d'argent / promotion agressive",
+     words:["gagnez","gagner de l'argent","gagner de l’argent","argent facile","cliquez ici","clique ici","lien en bio","dm moi","envoie-moi un message","investis maintenant","rendement garanti","x10","paris sportifs gagnants"],
+     fix:"Promesse de gain et appel à cliquer correspondent à la signature du spam et des arnaques dans la plupart des règles."},
+    {level:"amber", label:"Affirmation santé ou information non vérifiée",
+     words:["remède miracle","remede miracle","guérit tout","guerit tout","ils nous cachent","on nous cache","partagez avant suppression","avant qu'ils suppriment","avant qu’ils suppriment","tout le monde le sait","les médias mentent","les medias mentent"],
+     fix:"Une affirmation présentée comme un fait sans source peut relever de la désinformation. Une question ou un constat personnel n'est pas traité de la même manière."},
+    {level:"red", label:"Données personnelles possibles",
+     patterns:[/(\+33|0)\s?[1-9]([\s.\-]?\d{2}){4}/,/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i],
+     fix:"Numéros et adresses e-mail publiés en clair relèvent de la vie privée — et exposent aussi leur auteur."}
+  ];
+
+  function analyze(){
+    var text = draft.value.trim();
+    verdict.className = "verdict show";
+    if(!text){
+      verdict.classList.add("amber");
+      verdict.innerHTML = "<h4>Écrivez d'abord un texte</h4><p>Collez un brouillon ci-dessus, ou essayez un des exemples.</p>";
+      return;
+    }
+    var lower = " " + text.toLowerCase() + " ";
+    var findings = [], matched = [];
+    RULES.forEach(function(rule){
+      var hits = [];
+      (rule.words || []).forEach(function(w){
+        if(lower.indexOf(w.toLowerCase()) !== -1) hits.push(w);
+      });
+      (rule.patterns || []).forEach(function(re){
+        var m = text.match(re);
+        if(m) hits.push(m[0]);
+      });
+      if(hits.length){ findings.push({rule:rule}); matched = matched.concat(hits); }
+    });
+
+    var links = text.match(/https?:\/\/\S+|www\.\S+/gi) || [];
+    if(links.length >= 3){
+      findings.push({rule:{level:"amber", label:"Plusieurs liens (" + links.length + ")",
+        fix:"La répétition de liens est un signal classique de spam, indépendamment du contenu des pages visées."}});
+      matched.push(links.length + " liens");
+    }
+    var letters = text.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "");
+    var caps = text.replace(/[^A-ZÀ-ÖØ-Þ]/g, "");
+    var excl = (text.match(/!/g) || []).length;
+    if(letters.length > 25 && caps.length / letters.length > 0.5){
+      findings.push({rule:{level:"amber", label:"Beaucoup de majuscules",
+        fix:"Les majuscules sont souvent lues comme un ton agressif ou publicitaire."}});
+      matched.push("MAJUSCULES");
+    }
+    if(excl >= 4){
+      findings.push({rule:{level:"amber", label:"Beaucoup de points d'exclamation (" + excl + ")",
+        fix:"Leur accumulation donne un ton agressif ou promotionnel."}});
+      matched.push("!!!!");
+    }
+
+    var hasRed = findings.some(function(f){ return f.rule.level === "red"; });
+    var hasAmber = findings.some(function(f){ return f.rule.level === "amber"; });
+    var level = hasRed ? "red" : (hasAmber ? "amber" : "green");
+    verdict.classList.add(level);
+
+    var titles = {
+      green:"Feu vert — aucune formulation à risque repérée",
+      amber:"Feu orange — formulations à risque modéré",
+      red:"Feu rouge — formulations à risque élevé"
+    };
+    var intros = {
+      green:"Aucun mot ni tournure des catégories surveillées n'a été détecté. Cela ne garantit pas l'acceptation par un réseau donné : le contexte, les images et l'historique du compte comptent aussi.",
+      amber:"Certaines formulations relèvent de catégories encadrées par la plupart des règles communautaires. Selon le réseau, elles peuvent entraîner un retrait ou une limitation de diffusion :",
+      red:"Certaines formulations relèvent des catégories les plus sanctionnées par la plupart des règles communautaires. Selon le réseau, elles peuvent entraîner un retrait, une restriction ou une suspension :"
+    };
+    var html = "<h4>" + titles[level] + "</h4><p>" + intros[level] + "</p>";
+    if(matched.length){
+      html += '<div class="verdict-chips">' + matched.slice(0, 12).map(function(m){
+        return "<span>" + esc(m) + "</span>";
+      }).join("") + "</div>";
+    }
+    if(findings.length){
+      html += "<ul>" + findings.map(function(f){
+        return "<li><strong>" + esc(f.rule.label) + ".</strong> " +
+          '<span class="fix">' + esc(f.rule.fix) + "</span></li>";
+      }).join("") + "</ul>";
+    }
+    verdict.innerHTML = html;
+  }
+
+  document.getElementById("analyze").addEventListener("click", analyze);
+  document.getElementById("clear-draft").addEventListener("click", function(){
+    draft.value = ""; verdict.className = "verdict"; verdict.innerHTML = ""; draft.focus();
+  });
+  document.getElementById("sample-risky").addEventListener("click", function(){
+    draft.value = "Bande de vendus, vous nous prenez pour des cons !!! Tous les politiques sont corrompus, partagez avant suppression !";
+    analyze();
+  });
+  document.getElementById("sample-clean").addEventListener("click", function(){
+    draft.value = "Je ne suis pas d’accord avec cette décision : elle pénalise les gens qui travaillent et elle n’a pas été expliquée. On mérite des réponses concrètes sur le quotidien.";
+    analyze();
+  });
+})();
 </script>
 </body>
 </html>
