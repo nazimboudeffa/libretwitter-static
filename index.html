@@ -20,32 +20,29 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     line-height:1.55; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
   a{color:var(--blue)}
-  /* ---------- menu ---------- */
-  header{padding:22px 0 6px}
-  nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px}
-  nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15.5px;padding:8px 2px;min-height:36px;display:inline-flex;align-items:center}
-  nav a:hover{color:var(--ink)}
-  nav a.actif{color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-  nav .marque{margin-right:auto;font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
-  nav .marque span{color:var(--green)}
+  /* ---------- navigation ---------- */
+  .topnav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 0 0;font-weight:600}
+  .topnav .marque{margin-right:auto;font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;opacity:1;letter-spacing:-.01em}
+  .topnav .marque span{color:#4ade9e}
+  .topnav a{color:inherit;text-decoration:none;opacity:.65}
+  .topnav a[aria-current="page"]{opacity:1;text-decoration:underline;text-underline-offset:4px}
   /* ---------- hero ---------- */
   .hero{padding:44px 0 8px}
   .kicker{color:var(--blue);font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;margin:0 0 16px}
   h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:700;letter-spacing:-.015em;
-     font-size:clamp(38px,6vw,64px);line-height:1.08;margin:0 0 20px;max-width:15ch}
+     font-size:clamp(38px,6vw,64px);line-height:1.08;margin:0 0 20px;max-width:20ch}
   h1 .vert{color:var(--green)} h1 .rouge{color:var(--red)} h1 .bleu{color:var(--blue)}
   .hero-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end}
   .intro{font-size:18px;color:var(--muted);margin:0;max-width:56ch}
   .intro strong{color:var(--ink)}
-  .chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .chiffre{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 10px 13px;text-align:center;
-           box-shadow:0 1px 2px rgba(0,0,0,.35)}
-  .chiffre b{display:block;font-family:Georgia,serif;font-size:34px;line-height:1}
-  .chiffre small{display:block;margin-top:7px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .chiffre.v b{color:var(--green)} .chiffre.r b{color:var(--red)} .chiffre.p b{color:var(--purple)}
-  .chiffres-note{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13.5px;margin:2px 0 0}
+  .hero-summary{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;
+                text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .hero-summary b{display:block;font-family:Georgia,serif;font-size:34px;line-height:1;color:var(--blue)}
+  .hero-summary span{display:block;margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.12em;
+                     text-transform:uppercase;color:var(--muted)}
+  .hero-summary p{margin:10px 0 0;color:var(--muted);font-size:14px}
   /* ---------- trois questions ---------- */
   .questions{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:38px 0 0}
   .question{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px 22px;
@@ -85,13 +82,11 @@
     .question h2{font-size:25px}
     .note{grid-template-columns:1fr}
   }
-  @media (max-width:520px){
+  @media (max-width:600px){
     .wrap{padding:0 16px}
-    nav{gap:2px 16px}
-    nav .marque{flex-basis:100%;margin-bottom:2px}
     .hero{padding-top:30px}
     .intro{font-size:16.5px}
-    .chiffre b{font-size:28px}
+    h1{font-size:clamp(24px,7.5vw,34px);max-width:none}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -110,19 +105,10 @@
 <div style="background:#10263b;color:#ecf4fb;text-align:center;padding:10px 16px;font-size:14.5px;border-bottom:1px solid #1e3a52">Notre <strong>ctf2027.libretwitter.com</strong> se trouve sur <a href="https://efrance.net" style="color:#4ade9e;font-weight:700">efrance.net</a></div>
 <div class="wrap">
 
-  <header>
-    <nav aria-label="Menu principal">
-      <a class="marque" href="index.html" style="display:inline-flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="border-radius:8px">Libre<span>Twitter</span></a>
-      <a class="actif" href="#" aria-current="page">Accueil</a>
-      <a href="liste.html">La liste</a>
-      <a href="algorithmes.html">Algorithmes</a>
-      <a href="regles.html">Règles communautaires</a>
-    </nav>
-  </header>
+  <nav class="topnav" aria-label="Pages du site"><a class="marque" href="index.html" style="display:inline-flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="border-radius:8px">Libre<span>Twitter</span></a><a href="index.html" aria-current="page">Accueil</a><a href="liste.html">La liste</a><a href="algorithmes.html">Algorithmes</a><a href="regles.html">Règles communautaires</a></nav>
 
   <main>
     <section class="hero">
-      <p class="kicker">LibreTwitter · Accueil</p>
       <h1>Un réseau social, ça se juge à <span class="vert">trois</span> <span class="bleu">questions</span>.</h1>
       <div class="hero-grid">
         <p class="intro">
@@ -130,6 +116,11 @@
           <strong>LibreTwitter</strong> répond à ces trois questions, une par page, de façon neutre et
           explicative — pour comprendre ce qui se joue derrière l'écran, sans trancher à votre place.
         </p>
+        <div class="hero-summary" aria-label="Les trois questions de LibreTwitter">
+          <b>3</b>
+          <span>questions à explorer</span>
+          <p>Code libre, classement du fil et règles communautaires</p>
+        </div>
       </div>
     </section>
 
